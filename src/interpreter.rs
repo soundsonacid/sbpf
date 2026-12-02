@@ -566,6 +566,11 @@ impl<'a, 'b, 'c, C: ContextObject> Interpreter<'a, 'b, 'c, C> {
                 self.vm.context().on_call(self.reg[11], next_pc);
             },
 
+            ebpf::CALL_IMM if insn.src == crate::vector::VECTOR_OP_SRC && config.enable_vector_ops && self.executable.get_sbpf_version().static_syscalls() => {
+                if let Err(err) = crate::vector::execute(self.vm, &self.reg, &insn) {
+                    throw_error!(self, err);
+                }
+            }
             ebpf::CALL_IMM => {
                 let mut resolved = false;
                 // External syscall
